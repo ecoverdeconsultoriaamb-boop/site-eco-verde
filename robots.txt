@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ecoverdeconsultoriaamb-boop.github.io/site-eco-verde/sitemap.xml
