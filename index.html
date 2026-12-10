@@ -94,7 +94,7 @@ button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
 
 /* TON — mascote interativo */
 .ton-wrap{position:absolute;right:2px;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:flex-end;width:248px;transform:rotate(var(--ton-tilt,0deg)) translate(var(--ton-x,0px),var(--ton-y,0px));will-change:transform}
-.ton-bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:12px 14px;box-shadow:var(--shadow-lg);max-width:248px;margin:0 58px 4px 0;animation:tonBubbleIn .5s ease both;z-index:2}
+.ton-bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:12px 14px;box-shadow:var(--shadow-lg);max-width:248px;margin:0 58px 18px 0;animation:tonBubbleIn .5s ease both;z-index:2}
 .ton-bubble::after{content:"";position:absolute;right:30px;bottom:-7px;width:13px;height:13px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 .ton-bubble p{margin:0;font-size:14px;line-height:1.45;font-weight:600;color:var(--ink)}
 .ton-bubble p strong{color:var(--green-800)}
@@ -136,6 +136,7 @@ button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
 /* TON COMPANHEIRO — bem pequeno, fixo no canto inferior esquerdo, sem cobrir o conteúdo */
 .ton-companion{position:fixed;left:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:55;width:168px;display:none;flex-direction:column;align-items:flex-start;pointer-events:none}
 .ton-companion.on{display:flex}
+.ton-companion.gone{display:none !important}
 .tonc-bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 26px 8px 10px;box-shadow:var(--shadow-lg);max-width:168px;margin-bottom:2px;pointer-events:auto;animation:tonBubbleIn .45s ease both;transition:opacity .35s ease,transform .35s ease,visibility .35s}
 .ton-companion.bubble-off .tonc-bubble{opacity:0;transform:translateY(6px) scale(.92);visibility:hidden;pointer-events:none}
 .tonc-bubble::after{content:"";position:absolute;left:20px;bottom:-7px;width:13px;height:13px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
@@ -818,6 +819,7 @@ function toncOnScroll(){
 }
 window.addEventListener('scroll', toncOnScroll, { passive: true });
 toncBtn.addEventListener('click', function(){
+  if(toncGone) return;
   toncText.innerHTML = toncTips[toncTipIdx % toncTips.length];
   toncTipIdx++;
   toncLink.classList.remove('show');
@@ -832,8 +834,13 @@ toncBtn.addEventListener('click', function(){
 });
 document.getElementById('toncClose').addEventListener('click', function(){
   toncGone = true;
-  tonc.classList.remove('on');
+  clearTimeout(toncStopTimer);
+  clearTimeout(toncBubbleTimer);
+  clearTimeout(toncDizzyTimer);
+  tonc.classList.add('gone');
+  tonc.classList.remove('on', 'is-flying', 'is-falling', 'is-rising', 'is-landing', 'is-dizzy', 'bubble-off');
   toncState = 'hidden';
+  toncPerchY = null;
 });
 toncOnScroll();
 
